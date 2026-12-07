@@ -1,0 +1,1 @@
+Build desktop EXE: PyInstaller onefile with icon + desktop shortcut

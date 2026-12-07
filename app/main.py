@@ -16,8 +16,14 @@ from app.report import build_report
 
 app = FastAPI(title="SEOwizard - Entire Site Analytic Dashboard")
 
-# absolute path to the static folder (app/main.py -> project root / static)
-STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+# Resolve the project root so the app works both from source and when frozen
+# into a single EXE by PyInstaller (sys._MEIPASS).
+if getattr(__import__("sys"), "frozen", False):  # PyInstaller bundle
+    BASE_DIR = Path(__import__("sys")._MEIPASS)
+else:
+    BASE_DIR = Path(__file__).resolve().parent.parent
+
+STATIC_DIR = BASE_DIR / "static"
 
 # In-memory job store (resets on restart). Sufficient for a single-user desktop app.
 JOBS: Dict[str, Dict[str, Any]] = {}
