@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEOwizard - Entire Site Analytic Dashboard</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="brand">SEO<span class="accent">wizard</span></div>
+  <div class="tagline">Entire site SEO, design &amp; conversion analyzer</div>
+</nav>
+
+<main class="container">
+
+  <!-- Analyze section -->
+  <section class="card analyze-card">
+    <h2>Analyze a Website</h2>
+    <p class="subtitle">Enter a domain and SEOwizard crawls the entire site page by page, then scores SEO, design, and purchase friction.</p>
+    <div class="input-row">
+      <input type="url" id="urlInput" placeholder="https://example.com" value="https://example.com">
+      <div class="opts">
+        <label>Max pages <input type="number" id="maxPages" value="40" min="5" max="200"></label>
+        <label>Max depth <input type="number" id="maxDepth" value="3" min="1" max="10"></label>
+      </div>
+      <button id="analyzeBtn" class="btn btn-primary">Start Analysis</button>
+    </div>
+    <div id="statusBox" class="status hidden"></div>
+  </section>
+
+  <!-- Results (hidden until analysis done) -->
+  <section id="results" class="card results-card hidden">
+    <div class="results-header">
+      <h2>Site Report <span id="reportSite"></span></h2>
+      <div class="refresh" id="reAnalyzeBtn">Analyze another site</div>
+    </div>
+
+    <!-- Score cards -->
+    <div class="score-grid">
+      <div class="score-card seo">
+        <div class="score-label">SEO Rating</div>
+        <div class="score-value" id="scoreSeo">--</div>
+        <div class="score-grade" id="gradeSeo">-</div>
+        <canvas id="chartSeo" width="120" height="120"></canvas>
+        <div class="score-note" id="noteSeo"></div>
+      </div>
+      <div class="score-card design">
+        <div class="score-label">Design Rating</div>
+        <div class="score-value" id="scoreDesign">--</div>
+        <div class="score-grade" id="gradeDesign">-</div>
+        <canvas id="chartDesign" width="120" height="120"></canvas>
+        <div class="score-note" id="noteDesign"></div>
+      </div>
+      <div class="score-card overall wide">
+        <div class="score-label">Overall Rating</div>
+        <div class="score-value" id="scoreOverall">--</div>
+        <div class="score-grade" id="gradeOverall">-</div>
+        <canvas id="chartOverall" width="120" height="120"></canvas>
+        <div class="score-note" id="noteOverall"></div>
+      </div>
+    </div>
+
+    <!-- Explanations -->
+    <div class="explanations">
+      <h3>Why these ratings?</h3>
+      <div class="explain-grid">
+        <div class="explain-box"><div class="explain-title">Overall</div><div class="explain-text" id="expOverall"></div></div>
+        <div class="explain-box"><div class="explain-title">SEO</div><div class="explain-text" id="expSeo"></div></div>
+        <div class="explain-box"><div class="explain-title">Design</div><div class="explain-text" id="expDesign"></div></div>
+        <div class="explain-box"><div class="explain-title">Purchase Friction</div><div class="explain-text" id="expFriction"></div></div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-row">
+      <h3>Summary</h3>
+      <ul id="summaryList"></ul>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-wrap"><canvas id="chartCategories"></canvas></div>
+      <div class="chart-wrap"><canvas id="chartSeverity"></canvas></div>
+    </div>
+
+    <!-- Issues -->
+    <div class="issues-section">
+      <h3>Issues Found <span class="count" id="issueCount">0</span></h3>
+      <div class="issue-tabs">
+        <button class="tab active" data-tab="all">All</button>
+        <button class="tab" data-tab="seo">SEO</button>
+        <button class="tab" data-tab="design">Design</button>
+        <button class="tab" data-tab="friction">Friction</button>
+        <button class="tab" data-tab="performance">Performance</button>
+      </div>
+      <div id="issuesList" class="issues-list"></div>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="suggestions-section">
+      <h3>Improvement Suggestions</h3>
+      <p class="sub">Prioritized actions to improve SEO ranking, traffic, and sales.</p>
+      <ul id="suggestionsList"></ul>
+    </div>
+
+    <!-- Friction points -->
+    <div class="friction-section">
+      <h3>Purchase Friction Points</h3>
+      <p class="sub">Obstacles likely to stop visitors from completing a purchase.</p>
+      <ul id="frictionList"></ul>
+    </div>
+
+    <!-- Pages table -->
+    <div class="pages-section">
+      <h3>Page-by-Page Results <span class="count" id="pageCount">0</span></h3>
+      <div class="table-wrap">
+        <table id="pagesTable">
+          <thead>
+            <tr>
+              <th>Page</th>
+              <th>Status</th>
+              <th>Load</th>
+              <th>SEO</th>
+              <th>Design</th>
+              <th>Words</th>
+              <th>Issues</th>
+            </tr>
+          </thead>
+          <tbody id="pagesTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  SEOwizard &middot; Crawl &middot; Analyze &middot; Optimize &middot; Grow
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
