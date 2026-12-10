@@ -3,143 +3,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEOwizard - Entire Site Analytic Dashboard</title>
+<title>SEOwizard v2 — Entire Site Analytic Dashboard</title>
 <link rel="stylesheet" href="/static/css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="/static/vendor/chart.min.js"></script>
 </head>
 <body>
 
 <nav class="navbar">
-  <div class="brand">SEO<span class="accent">wizard</span></div>
-  <div class="tagline">Entire site SEO, design &amp; conversion analyzer</div>
+  <div class="brand-wrap">
+    <div class="brand-logo" aria-hidden="true">🧙</div>
+    <div>
+      <div class="brand">SEO<span class="accent">wizard</span> <span class="version-badge" id="versionBadge">v2.0.0</span></div>
+      <div class="tagline">Entire-site SEO · Design · Performance · Accessibility · Conversion analyzer</div>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <span class="health-dot" id="healthDot" title="Server status"></span>
+    <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="Toggle dark mode">🌙 Dark</button>
+    <button id="demoBtn" class="btn btn-ghost" type="button">▶ Load demo report</button>
+    <button id="historyBtn" class="btn btn-ghost" type="button">🕘 History</button>
+  </div>
 </nav>
 
 <main class="container">
 
-  <!-- Analyze section -->
+  <!-- Analyze -->
   <section class="card analyze-card">
-    <h2>Analyze a Website</h2>
-    <p class="subtitle">Enter a domain and SEOwizard crawls the entire site page by page, then scores SEO, design, and purchase friction.</p>
-    <div class="input-row">
-      <input type="url" id="urlInput" placeholder="https://example.com" value="https://example.com">
-      <div class="opts">
-        <label>Max pages <input type="number" id="maxPages" value="40" min="5" max="200"></label>
-        <label>Max depth <input type="number" id="maxDepth" value="3" min="1" max="10"></label>
-      </div>
-      <button id="analyzeBtn" class="btn btn-primary">Start Analysis</button>
+    <h2>🔍 Analyze a Website</h2>
+    <p class="subtitle">Enter a domain and SEOwizard crawls it page by page — then scores SEO, design, performance, accessibility and purchase friction. <kbd>Ctrl</kbd>+<kbd>K</kbd> focuses the URL box.</p>
+
+    <div class="preset-row" role="group" aria-label="Scan presets">
+      <button class="preset" data-preset="quick" type="button">⚡ Quick <span>10 pages · depth 2</span></button>
+      <button class="preset active" data-preset="standard" type="button">🎯 Standard <span>60 pages · depth 3</span></button>
+      <button class="preset" data-preset="deep" type="button">🕷 Deep crawl <span>250 pages · depth 5</span></button>
     </div>
-    <div id="statusBox" class="status hidden"></div>
+
+    <div class="input-row">
+      <input type="url" id="urlInput" placeholder="https://example.com" value="https://example.com" aria-label="Website URL">
+      <div class="opts">
+        <label>Max pages <input type="number" id="maxPages" value="60" min="1" max="1000"></label>
+        <label>Max depth <input type="number" id="maxDepth" value="3" min="0" max="10"></label>
+      </div>
+      <button id="analyzeBtn" class="btn btn-primary" type="button">Start Analysis</button>
+      <button id="cancelBtn" class="btn btn-danger hidden" type="button">Cancel</button>
+    </div>
+
+    <div class="toggle-row">
+      <label><input type="checkbox" id="optRobots" checked> Respect robots.txt</label>
+      <label><input type="checkbox" id="optSitemap" checked> Seed from sitemap.xml</label>
+      <label><input type="checkbox" id="optSubdomains"> Include subdomains</label>
+    </div>
+
+    <div id="statusBox" class="status hidden" role="status" aria-live="polite"></div>
+    <div id="progressWrap" class="progress-wrap hidden">
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      <div class="progress-meta"><span id="progressText">0%</span><span id="progressPages"></span><span id="progressUrl" class="mono"></span><span id="progressElapsed"></span></div>
+    </div>
   </section>
 
-  <!-- Results (hidden until analysis done) -->
+  <!-- Global stats strip -->
+  <section class="stats-strip" id="globalStats" aria-label="Global statistics"></section>
+
+  <!-- History panel -->
+  <section id="historyPanel" class="card hidden">
+    <div class="section-head"><h3>🕘 Scan history</h3><button id="historyClose" class="btn btn-ghost" type="button">Close</button></div>
+    <p class="sub">Saved reports on this machine. Load one to view it, or tick two and compare — positive deltas mean improvement.</p>
+    <div id="historyList"></div>
+    <div class="history-actions">
+      <button id="compareBtn" class="btn btn-primary" type="button" disabled>Compare selected</button>
+      <span id="compareHint" class="muted">Select two scans of the same site to compare.</span>
+    </div>
+    <div id="compareResult" class="hidden"></div>
+  </section>
+
+  <!-- Results -->
   <section id="results" class="card results-card hidden">
     <div class="results-header">
-      <h2>Site Report <span id="reportSite"></span></h2>
-      <div class="refresh" id="reAnalyzeBtn">Analyze another site</div>
+      <div>
+        <h2>Site Report <span id="reportSite" class="site-name"></span></h2>
+        <div class="muted" id="reportMeta"></div>
+      </div>
+      <div class="export-row" aria-label="Export report">
+        <button class="btn btn-ghost" data-export="json" type="button">JSON</button>
+        <button class="btn btn-ghost" data-export="csv" type="button">CSV</button>
+        <button class="btn btn-ghost" data-export="markdown" type="button">Markdown</button>
+        <button class="btn btn-ghost" data-export="html" type="button">HTML</button>
+        <button class="btn btn-ghost" id="printBtn" type="button">🖨 Print</button>
+      </div>
     </div>
 
-    <!-- Score cards -->
-    <div class="score-grid">
-      <div class="score-card seo">
-        <div class="score-label">SEO Rating</div>
-        <div class="score-value" id="scoreSeo">--</div>
-        <div class="score-grade" id="gradeSeo">-</div>
-        <canvas id="chartSeo" width="120" height="120"></canvas>
-        <div class="score-note" id="noteSeo"></div>
-      </div>
-      <div class="score-card design">
-        <div class="score-label">Design Rating</div>
-        <div class="score-value" id="scoreDesign">--</div>
-        <div class="score-grade" id="gradeDesign">-</div>
-        <canvas id="chartDesign" width="120" height="120"></canvas>
-        <div class="score-note" id="noteDesign"></div>
-      </div>
-      <div class="score-card overall wide">
+    <!-- Hero overall + score cards -->
+    <div class="hero-grid">
+      <div class="score-card overall hero">
         <div class="score-label">Overall Rating</div>
         <div class="score-value" id="scoreOverall">--</div>
         <div class="score-grade" id="gradeOverall">-</div>
-        <canvas id="chartOverall" width="120" height="120"></canvas>
+        <div class="donut-box"><canvas id="chartOverall"></canvas></div>
         <div class="score-note" id="noteOverall"></div>
       </div>
+      <div class="mini-scores" id="miniScores"></div>
     </div>
+
+    <!-- KPI tiles -->
+    <div class="kpi-grid" id="kpiGrid"></div>
 
     <!-- Explanations -->
     <div class="explanations">
       <h3>Why these ratings?</h3>
-      <div class="explain-grid">
-        <div class="explain-box"><div class="explain-title">Overall</div><div class="explain-text" id="expOverall"></div></div>
-        <div class="explain-box"><div class="explain-title">SEO</div><div class="explain-text" id="expSeo"></div></div>
-        <div class="explain-box"><div class="explain-title">Design</div><div class="explain-text" id="expDesign"></div></div>
-        <div class="explain-box"><div class="explain-title">Purchase Friction</div><div class="explain-text" id="expFriction"></div></div>
-      </div>
+      <div class="explain-grid" id="explainGrid"></div>
     </div>
 
-    <!-- Summary -->
     <div class="summary-row">
       <h3>Summary</h3>
       <ul id="summaryList"></ul>
     </div>
 
-    <!-- Charts -->
+    <!-- Radar + category/severity -->
+    <div class="charts-row three">
+      <div class="chart-wrap"><div class="chart-title">Score radar</div><div class="chart-box"><canvas id="chartRadar"></canvas></div></div>
+      <div class="chart-wrap"><div class="chart-title">Issues by category</div><div class="chart-box"><canvas id="chartCategories"></canvas></div></div>
+      <div class="chart-wrap"><div class="chart-title">Issues by severity</div><div class="chart-box"><canvas id="chartSeverity"></canvas></div></div>
+    </div>
+
+    <!-- Performance / content viz -->
+    <h3 class="section-title">📈 Page performance &amp; content</h3>
+    <div class="charts-row three">
+      <div class="chart-wrap"><div class="chart-title">Slowest pages (load time)</div><div class="chart-box"><canvas id="chartSlowest"></canvas></div></div>
+      <div class="chart-wrap"><div class="chart-title">Words vs SEO score</div><div class="chart-box"><canvas id="chartScatterWords"></canvas></div></div>
+      <div class="chart-wrap"><div class="chart-title">Load time vs SEO score</div><div class="chart-box"><canvas id="chartScatterLoad"></canvas></div></div>
+    </div>
+    <div class="charts-row three">
+      <div class="chart-wrap"><div class="chart-title">Page score distribution</div><div class="chart-box"><canvas id="chartScoreDist"></canvas></div></div>
+      <div class="chart-wrap"><div class="chart-title">Load-time distribution</div><div class="chart-box"><canvas id="chartLoadDist"></canvas></div></div>
+      <div class="chart-wrap"><div class="chart-title">HTTP status mix</div><div class="chart-box"><canvas id="chartStatus"></canvas></div></div>
+    </div>
     <div class="charts-row">
-      <div class="chart-wrap"><canvas id="chartCategories"></canvas></div>
-      <div class="chart-wrap"><canvas id="chartSeverity"></canvas></div>
+      <div class="chart-wrap"><div class="chart-title">Most affected pages (issue count)</div><div class="chart-box"><canvas id="chartIssuesPerPage"></canvas></div></div>
+      <div class="chart-wrap"><div class="chart-title">Most common issues</div><div class="chart-box"><canvas id="chartTopIssues"></canvas></div></div>
+    </div>
+
+    <!-- Podium + duplicates + domains -->
+    <div class="podium-grid">
+      <div class="panel"><h3>🏆 Best pages</h3><ol id="bestList" class="rank-list"></ol></div>
+      <div class="panel"><h3>⚠️ Worst pages</h3><ol id="worstList" class="rank-list"></ol></div>
+      <div class="panel"><h3>🐌 Slowest pages</h3><ol id="slowList" class="rank-list"></ol></div>
+    </div>
+    <div class="podium-grid">
+      <div class="panel"><h3>🧬 Duplicate titles / meta</h3><div id="dupList"></div></div>
+      <div class="panel"><h3>🔗 Top external domains</h3><div id="domainList"></div>
+        <div class="chart-wrap mini"><div class="chart-box"><canvas id="chartDomains"></canvas></div></div></div>
+      <div class="panel"><h3>🛒 E-commerce signals</h3><div id="ecomPanel"></div></div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="suggestions-section">
+      <h3>🎯 Prioritized recommendations</h3>
+      <p class="sub">Sorted by impact — fix the top items first to lift rankings, traffic and sales.</p>
+      <div id="recommendationsList"></div>
     </div>
 
     <!-- Issues -->
     <div class="issues-section">
-      <h3>Issues Found <span class="count" id="issueCount">0</span></h3>
-      <div class="issue-tabs">
-        <button class="tab active" data-tab="all">All</button>
-        <button class="tab" data-tab="seo">SEO</button>
-        <button class="tab" data-tab="design">Design</button>
-        <button class="tab" data-tab="friction">Friction</button>
-        <button class="tab" data-tab="performance">Performance</button>
+      <div class="section-head"><h3>Issues Found <span class="count" id="issueCount">0</span></h3></div>
+      <div class="issue-controls">
+        <div class="issue-tabs" id="issueTabs">
+          <button class="tab active" data-cat="all" type="button">All</button>
+          <button class="tab" data-cat="seo" type="button">SEO</button>
+          <button class="tab" data-cat="design" type="button">Design</button>
+          <button class="tab" data-cat="friction" type="button">Friction</button>
+          <button class="tab" data-cat="performance" type="button">Performance</button>
+          <button class="tab" data-cat="accessibility" type="button">Accessibility</button>
+          <button class="tab" data-cat="security" type="button">Security</button>
+        </div>
+        <select id="severityFilter" aria-label="Filter by severity">
+          <option value="all">All severities</option><option value="critical">Critical</option>
+          <option value="major">Major</option><option value="minor">Minor</option><option value="info">Info</option>
+        </select>
+        <input type="search" id="issueSearch" placeholder="Search issues…" aria-label="Search issues">
+        <label class="check-label"><input type="checkbox" id="groupIssues"> Group by issue type</label>
       </div>
       <div id="issuesList" class="issues-list"></div>
     </div>
 
-    <!-- Suggestions -->
-    <div class="suggestions-section">
-      <h3>Improvement Suggestions</h3>
-      <p class="sub">Prioritized actions to improve SEO ranking, traffic, and sales.</p>
-      <ul id="suggestionsList"></ul>
-    </div>
-
-    <!-- Friction points -->
-    <div class="friction-section">
-      <h3>Purchase Friction Points</h3>
-      <p class="sub">Obstacles likely to stop visitors from completing a purchase.</p>
-      <ul id="frictionList"></ul>
+    <div class="two-col">
+      <div class="suggestions-section">
+        <h3>Improvement suggestions</h3>
+        <ul id="suggestionsList"></ul>
+      </div>
+      <div class="friction-section">
+        <h3>Purchase-friction points</h3>
+        <p class="sub">Obstacles likely to stop visitors from completing a purchase.</p>
+        <ul id="frictionList"></ul>
+      </div>
     </div>
 
     <!-- Pages table -->
     <div class="pages-section">
-      <h3>Page-by-Page Results <span class="count" id="pageCount">0</span></h3>
+      <div class="section-head">
+        <h3>Page-by-page results <span class="count" id="pageCount">0</span></h3>
+        <div class="table-controls">
+          <input type="search" id="pageSearch" placeholder="Filter URLs…" aria-label="Filter pages">
+          <select id="pageFilter" aria-label="Filter pages by score">
+            <option value="all">All pages</option>
+            <option value="failing">Overall &lt; 60</option>
+            <option value="slow">Slow (&gt;3s)</option>
+            <option value="errors">HTTP errors</option>
+            <option value="ecommerce">E-commerce pages</option>
+          </select>
+        </div>
+      </div>
       <div class="table-wrap">
         <table id="pagesTable">
-          <thead>
-            <tr>
-              <th>Page</th>
-              <th>Status</th>
-              <th>Load</th>
-              <th>SEO</th>
-              <th>Design</th>
-              <th>Words</th>
-              <th>Issues</th>
-            </tr>
-          </thead>
+          <thead><tr>
+            <th data-sort="url">Page ↕</th><th data-sort="status_code">Status ↕</th><th data-sort="load_time_ms">Load ↕</th>
+            <th data-sort="seo_score">SEO ↕</th><th data-sort="design_score">Design ↕</th><th data-sort="performance_score">Perf ↕</th>
+            <th data-sort="friction_score">Conv. ↕</th><th data-sort="accessibility_score">A11y ↕</th>
+            <th data-sort="word_count">Words ↕</th><th data-sort="issues">Issues ↕</th>
+          </tr></thead>
           <tbody id="pagesTbody"></tbody>
         </table>
       </div>
+      <p class="muted">Click a row to expand page details (headings, images, links, meta).</p>
     </div>
   </section>
 
 </main>
 
-<footer class="footer">
-  SEOwizard &middot; Crawl &middot; Analyze &middot; Optimize &middot; Grow
-</footer>
+<footer class="footer">SEOwizard <span id="footerVersion">v2.0.0</span> · Crawl · Analyze · Visualize · Optimize · Grow</footer>
+<div id="toast" class="toast hidden" role="status"></div>
 
 <script src="/static/js/app.js"></script>
 </body>

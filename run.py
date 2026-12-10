@@ -1,4 +1,4 @@
-"""Entry point to launch the SEOwizard dashboard server."""
+"""Dev entry point: python run.py  (source mode, no EXE)."""
 import uvicorn
 
 if __name__ == "__main__":

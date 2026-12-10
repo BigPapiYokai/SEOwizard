@@ -8,7 +8,27 @@ env/
 venv/
 .venv/
 .env
+
+# App data (saved scan history)
+data/
+
+# Logs / temp scripts
 *.log
+commit_msg.txt
+cleanup.ps1
+fetch_chart.py
+check_*.py
+test_*.py
+debug_*.py
+payload.json
+robots_check.py
+
+# Build artifacts (desktop/portable EXEs live on their own branches)
+build/
+dist/
+releases/
+*.spec
+!seo_wizard.spec
 
 # OS
 .DS_Store
